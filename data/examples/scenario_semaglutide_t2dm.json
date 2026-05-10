@@ -1,0 +1,85 @@
+{
+  "scenario_id": "semaglutide_t2dm",
+  "name": "Semaglutide (Ozempic) for type 2 diabetes",
+  "description": "Endocrinologist orders Ozempic for a 52-year-old with poorly controlled T2DM despite metformin and sitagliptin. Cigna requires step-therapy documentation. This scenario also demonstrates the appeal-on-denial workflow.",
+  "order": {
+    "service_code": "0169",
+    "service_system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "service_display": "Semaglutide (Ozempic) 1mg subcutaneous weekly",
+    "indication_icd10": ["E11.65"]
+  },
+  "expected_payer_id": "CIGNA",
+  "patient_synthetic_record": {
+    "Patient": {
+      "resourceType": "Patient",
+      "id": "demo-semaglutide",
+      "name": [{"family": "Demo-Patient", "given": ["Glp1"]}],
+      "gender": "male",
+      "birthDate": "1973-11-04"
+    },
+    "Conditions": [
+      {
+        "code": "E11.65",
+        "display": "Type 2 diabetes mellitus with hyperglycemia",
+        "onset": "2018-01-15",
+        "severity": "moderate"
+      },
+      {
+        "code": "E78.5",
+        "display": "Hyperlipidemia, unspecified",
+        "onset": "2019-06-22"
+      },
+      {
+        "code": "E66.01",
+        "display": "Morbid (severe) obesity due to excess calories",
+        "onset": "2017-03-08"
+      }
+    ],
+    "Observations": [
+      {
+        "name": "Hemoglobin A1c",
+        "value": 8.9,
+        "unit": "%",
+        "effective": "2026-04-30",
+        "interpretation": ["High - poorly controlled"]
+      },
+      {
+        "name": "Body mass index",
+        "value": 38.4,
+        "unit": "kg/m2",
+        "effective": "2026-04-30"
+      },
+      {
+        "name": "Estimated GFR",
+        "value": 78,
+        "unit": "mL/min/1.73m2",
+        "effective": "2026-04-30"
+      }
+    ],
+    "MedicationRequests": [
+      {
+        "display": "Metformin 1000mg PO BID",
+        "status": "completed",
+        "authored_on": "2024-03-12",
+        "stopped_at": "Titrated to maximum tolerated dose 2000mg/day for 14 months. A1c reduced 9.6 -> 8.4 but did not reach target."
+      },
+      {
+        "display": "Sitagliptin 100mg PO daily",
+        "status": "stopped",
+        "authored_on": "2025-02-20",
+        "stopped_at": "Discontinued after 8 months — A1c reduction from 8.4 -> 8.1 inadequate"
+      }
+    ],
+    "AllergyIntolerances": [],
+    "Coverage": {
+      "payer_display": "Cigna OAP",
+      "subscriber_id": "CIG88880001"
+    }
+  },
+  "expected_outcome": "approved_or_appealed",
+  "talking_points": [
+    "Cigna's step-therapy requirement is the most common GLP-1 denial reason. AuthBridge surfaces the metformin trial dates, max-dose attestation, and sitagliptin trial — so the first submission goes in correctly.",
+    "If denied (step-therapy not met), AuthBridge generates the appeal in <30 seconds citing the specific MedicationRequest IDs.",
+    "AMA 2024: 81.7% of appealed PA denials are overturned. Most patients never get the appeal because nobody has time to write it. AuthBridge writes it."
+  ]
+}

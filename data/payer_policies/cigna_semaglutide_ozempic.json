@@ -1,0 +1,24 @@
+{
+  "payer": "Cigna",
+  "payer_id": "CIGNA",
+  "service_code": "0169",
+  "service_system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+  "service_display": "Semaglutide (Ozempic) 1mg subcutaneous weekly",
+  "pa_required": true,
+  "criteria_summary": "Semaglutide (Ozempic) is covered for type 2 diabetes mellitus when ALL of the following are met: (1) Diagnosis of type 2 diabetes mellitus (NOT type 1); (2) Hemoglobin A1c >= 7.0% within last 90 days; (3) Documented trial AND failure (or intolerance) of metformin at maximum tolerated dose for at least 90 days, unless contraindicated; (4) Documented trial of at least one additional oral antidiabetic agent (sulfonylurea, SGLT-2 inhibitor, or DPP-4 inhibitor) for at least 90 days, unless contraindicated; (5) Patient does NOT have a personal or family history of medullary thyroid carcinoma or MEN-2 syndrome.",
+  "required_evidence": [
+    "Diagnosis of T2DM with ICD-10 code",
+    "Most recent HbA1c result within 90 days with value",
+    "Metformin prescription history showing >= 90 days of trial at therapeutic dose",
+    "Metformin outcome (titrated to max tolerated dose, response inadequate)",
+    "Second-line agent prescription history (sulfonylurea, SGLT-2i, or DPP-4i)",
+    "Second-line agent outcome",
+    "Negative MTC/MEN-2 history attestation"
+  ],
+  "step_therapy": ["metformin", "glipizide", "sitagliptin", "empagliflozin"],
+  "typical_turnaround_hours": 72,
+  "appeal_success_rate": 0.71,
+  "policy_url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/pharmacy/ph_5004_coveragepositioncriteria_diabetes_GLP-1.pdf",
+  "cpt_codes": [],
+  "icd10_indications": ["E11"]
+}

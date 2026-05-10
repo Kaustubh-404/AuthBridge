@@ -1,0 +1,78 @@
+{
+  "scenario_id": "cardiac_mri_myocarditis",
+  "name": "Cardiac MRI for suspected myocarditis",
+  "description": "Cardiologist orders cardiac MRI for a 28-year-old male presenting with chest pain and elevated troponin two weeks after a viral URI. UnitedHealthcare requires PA with biomarker, ECG, echo, and coronary angiography evidence.",
+  "order": {
+    "service_code": "75561",
+    "service_system": "http://www.ama-assn.org/go/cpt",
+    "service_display": "Cardiac MRI with contrast (CPT 75561)",
+    "indication_icd10": ["I40.9"]
+  },
+  "expected_payer_id": "UHC",
+  "patient_synthetic_record": {
+    "Patient": {
+      "resourceType": "Patient",
+      "id": "demo-myocarditis",
+      "name": [{"family": "Demo-Patient", "given": ["Myo"]}],
+      "gender": "male",
+      "birthDate": "1997-09-30"
+    },
+    "Conditions": [
+      {
+        "code": "I40.9",
+        "display": "Acute myocarditis, unspecified",
+        "onset": "2026-04-28",
+        "severity": "moderate"
+      },
+      {
+        "code": "R07.9",
+        "display": "Chest pain, unspecified",
+        "onset": "2026-04-26"
+      }
+    ],
+    "Observations": [
+      {
+        "name": "Troponin I, high sensitivity",
+        "value": 387,
+        "unit": "ng/L",
+        "effective": "2026-04-28T03:14:00Z",
+        "interpretation": ["High - above 99th percentile"]
+      },
+      {
+        "name": "ECG interpretation",
+        "value": "Diffuse ST-segment elevation, no reciprocal changes",
+        "effective": "2026-04-28T03:30:00Z"
+      },
+      {
+        "name": "Left ventricular ejection fraction (echocardiography)",
+        "value": 48,
+        "unit": "%",
+        "effective": "2026-04-28T08:00:00Z",
+        "interpretation": ["Mildly reduced"]
+      }
+    ],
+    "Procedures": [
+      {
+        "display": "Transthoracic echocardiogram",
+        "performed": "2026-04-28",
+        "outcome": "Mildly reduced LVEF 48%, no regional wall motion abnormality, no pericardial effusion. Findings non-diagnostic for etiology."
+      },
+      {
+        "display": "Left heart catheterization with coronary angiography",
+        "performed": "2026-04-29",
+        "outcome": "No obstructive coronary artery disease. Coronaries angiographically normal."
+      }
+    ],
+    "MedicationRequests": [],
+    "Coverage": {
+      "payer_display": "UnitedHealthcare Choice Plus",
+      "subscriber_id": "UHC987654321"
+    }
+  },
+  "expected_outcome": "approved",
+  "talking_points": [
+    "Classic post-viral myocarditis. Imaging is required to confirm — without PA approval the patient is admitted longer than necessary.",
+    "Each extra day in CCU costs ~$4,500. AuthBridge approval same-day vs. 48hr manual PA = $9,000 saved per case.",
+    "Without AuthBridge a cardiologist spends ~25 min on this PA call; with AuthBridge it is signed in <2 min."
+  ]
+}

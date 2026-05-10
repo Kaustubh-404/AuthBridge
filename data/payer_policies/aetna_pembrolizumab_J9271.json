@@ -1,0 +1,23 @@
+{
+  "payer": "Aetna",
+  "payer_id": "AETNA",
+  "service_code": "J9271",
+  "service_system": "http://www.ama-assn.org/go/cpt",
+  "service_display": "Pembrolizumab (Keytruda) 1mg injection",
+  "pa_required": true,
+  "criteria_summary": "Pembrolizumab is covered for first-line treatment of metastatic non-small cell lung cancer (NSCLC) when ALL of the following are met: (1) Histologically or cytologically confirmed NSCLC; (2) Stage IV (metastatic) disease; (3) PD-L1 tumor proportion score (TPS) >= 1% by an FDA-approved companion diagnostic; (4) No EGFR or ALK genomic tumor aberrations; (5) ECOG performance status 0 or 1; (6) No prior systemic therapy for metastatic disease.",
+  "required_evidence": [
+    "Histopathology report confirming NSCLC diagnosis",
+    "Imaging (CT, PET, or MRI) confirming stage IV disease within 90 days",
+    "PD-L1 TPS result with percentage and assay used",
+    "EGFR and ALK molecular testing results",
+    "ECOG performance status documented within 30 days",
+    "Treatment history confirming no prior systemic therapy for metastatic disease"
+  ],
+  "step_therapy": [],
+  "typical_turnaround_hours": 72,
+  "appeal_success_rate": 0.84,
+  "policy_url": "https://www.aetna.com/cpb/medical/data/700_799/0794.html",
+  "cpt_codes": ["J9271"],
+  "icd10_indications": ["C34", "C78.00", "C78.01", "C78.02", "C79.51"]
+}

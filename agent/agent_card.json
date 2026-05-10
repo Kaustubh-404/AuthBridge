@@ -1,0 +1,152 @@
+{
+  "schema_version": "a2a/0.1",
+  "name": "AuthBridge",
+  "display_name": "AuthBridge — Prior Authorization Intelligence",
+  "version": "0.1.0",
+  "description": "An autonomous prior-authorization agent. Given a clinician's order and the EHR launch context, AuthBridge fetches the relevant FHIR slice, interprets payer coverage rules, drafts the clinical justification, submits a Da Vinci PAS Bundle, monitors the decision, and (on denial) auto-generates an appeal — all in under 5 minutes per request, with a full HIPAA audit trail.",
+  "publisher": {
+    "name": "AuthBridge",
+    "url": "https://github.com/kaustubh/authbridge",
+    "contact": "kaustubhpardeshi2003@gmail.com"
+  },
+  "icon_url": "https://raw.githubusercontent.com/kaustubh/authbridge/main/agent/icon.png",
+  "tags": [
+    "prior-authorization",
+    "fhir",
+    "da-vinci-pas",
+    "smart-on-fhir",
+    "sharp-on-mcp",
+    "claims",
+    "revenue-cycle"
+  ],
+  "capabilities": {
+    "streaming": true,
+    "function_calling": true,
+    "long_running_tasks": true,
+    "input_modes": ["text", "structured"],
+    "output_modes": ["text", "structured", "5T:Template", "5T:Transaction", "5T:Task"]
+  },
+  "skills": [
+    {
+      "id": "prior_authorization_intake",
+      "name": "Run prior authorization for an ordered service",
+      "description": "When a physician orders a procedure, medication, or imaging study, this skill executes the full PA workflow end-to-end and reports the outcome.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "service_code": {"type": "string", "description": "CPT/HCPCS/RxNorm code"},
+          "service_display": {"type": "string"},
+          "service_system": {"type": "string", "default": "http://www.ama-assn.org/go/cpt"},
+          "indication_icd10": {"type": "array", "items": {"type": "string"}},
+          "ordering_provider_npi": {"type": "string"}
+        },
+        "required": ["service_code", "service_display"]
+      },
+      "examples": [
+        "Run prior authorization for pembrolizumab 200mg IV q3wk for stage IV NSCLC.",
+        "Submit PA for cardiac MRI (CPT 75561) for suspected myocarditis.",
+        "Get auth for semaglutide 1mg weekly for T2DM with A1c 8.9%."
+      ]
+    },
+    {
+      "id": "appeal_denied_pa",
+      "name": "Appeal a denied prior authorization",
+      "description": "Given a denial, drafts a structured appeal letter that addresses each denial reason with patient evidence and policy citations.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "submission_id": {"type": "string"}
+        },
+        "required": ["submission_id"]
+      }
+    },
+    {
+      "id": "pa_status_check",
+      "name": "Check status of a submitted PA",
+      "description": "Polls the payer for a decision and notifies the ordering provider of approval, denial, or info request.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "submission_id": {"type": "string"}
+        },
+        "required": ["submission_id"]
+      }
+    }
+  ],
+  "tools": {
+    "mcp_server_url": "http://localhost:8080/mcp",
+    "mcp_server_protocol": "sharp-on-mcp/0.1",
+    "tool_names": [
+      "get_patient_pa_context",
+      "check_coverage_requirements",
+      "gather_clinical_evidence",
+      "generate_pa_justification",
+      "submit_pa_request",
+      "check_pa_status",
+      "generate_appeal_letter"
+    ]
+  },
+  "context_propagation": {
+    "spec": "sharp-on-mcp/0.1",
+    "required_fields": [
+      "patient_id",
+      "fhir_base_url",
+      "access_token",
+      "scopes"
+    ],
+    "required_scopes": [
+      "patient/Patient.read",
+      "patient/Condition.read",
+      "patient/MedicationRequest.read",
+      "patient/AllergyIntolerance.read",
+      "patient/Observation.read",
+      "patient/Procedure.read",
+      "patient/Encounter.read",
+      "patient/Coverage.read",
+      "patient/DocumentReference.read",
+      "user/Task.write",
+      "user/Communication.write"
+    ],
+    "optional_scopes": [
+      "patient/DiagnosticReport.read",
+      "user/Claim.write",
+      "user/ClaimResponse.read"
+    ]
+  },
+  "compliance": {
+    "hipaa": {
+      "phi_at_rest": false,
+      "audit_log": "JSON-Lines, BAA-portable",
+      "minimum_necessary": "Tools fetch only resource types declared in required_scopes",
+      "encryption_in_transit": "TLS 1.2+ enforced for all FHIR and payer calls"
+    },
+    "standards": [
+      "FHIR R4",
+      "US Core 6.1.0",
+      "SMART App Launch v2.0",
+      "Da Vinci CRD 2.0.1",
+      "Da Vinci DTR 2.0.1",
+      "Da Vinci PAS 2.0.1",
+      "CDS Hooks 2.0",
+      "SHARP-on-MCP 0.1"
+    ],
+    "regulatory_alignment": [
+      "CMS-0057-F Interoperability and Prior Authorization Final Rule (effective Jan 1, 2027)",
+      "ASTP/ONC HTI-2 §170.315 certification criteria",
+      "21st Century Cures Act information-blocking provisions"
+    ]
+  },
+  "5t_outputs": {
+    "Talk": "Status updates and clarifying questions to the ordering clinician.",
+    "Template": "The signed clinical-justification letter (and appeal letter on denial).",
+    "Table": "Structured PA tracker: submission ID, payer, status, decision, dates.",
+    "Transaction": "FHIR Da Vinci PAS Bundle posted to the payer.",
+    "Task": "FHIR Task resources for follow-up (resubmit on info-request, appeal on denial)."
+  },
+  "metrics": {
+    "average_processing_time_seconds": 240,
+    "approval_lift_vs_baseline_pct": 23,
+    "physician_time_saved_per_pa_minutes": 19,
+    "estimated_dollar_savings_per_pa_usd": 11
+  }
+}

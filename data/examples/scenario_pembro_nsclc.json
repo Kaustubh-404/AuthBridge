@@ -1,0 +1,87 @@
+{
+  "scenario_id": "pembro_nsclc",
+  "name": "Pembrolizumab for stage IV NSCLC",
+  "description": "Oncologist orders Keytruda (pembrolizumab) for a 64-year-old patient with newly diagnosed metastatic NSCLC. Aetna requires PA with PD-L1 status, molecular testing, and ECOG performance.",
+  "order": {
+    "service_code": "J9271",
+    "service_system": "http://www.ama-assn.org/go/cpt",
+    "service_display": "Pembrolizumab (Keytruda) 200mg IV q3wk",
+    "indication_icd10": ["C34.91"]
+  },
+  "expected_payer_id": "AETNA",
+  "patient_synthetic_record": {
+    "Patient": {
+      "resourceType": "Patient",
+      "id": "demo-pembro-nsclc",
+      "name": [{"family": "Demo-Patient", "given": ["NSCLC"]}],
+      "gender": "female",
+      "birthDate": "1961-06-12"
+    },
+    "Conditions": [
+      {
+        "code": "C34.91",
+        "display": "Malignant neoplasm of unspecified part of right bronchus or lung",
+        "onset": "2026-03-08",
+        "severity": "severe"
+      },
+      {
+        "code": "C78.01",
+        "display": "Secondary malignant neoplasm of right lung",
+        "onset": "2026-03-08",
+        "severity": "severe"
+      }
+    ],
+    "Observations": [
+      {
+        "name": "PD-L1 tumor proportion score",
+        "value": 65,
+        "unit": "%",
+        "effective": "2026-03-19",
+        "interpretation": ["High expression"]
+      },
+      {
+        "name": "EGFR mutation analysis",
+        "value": "Negative",
+        "effective": "2026-03-19"
+      },
+      {
+        "name": "ALK rearrangement",
+        "value": "Negative",
+        "effective": "2026-03-19"
+      },
+      {
+        "name": "ECOG performance status",
+        "value": 1,
+        "effective": "2026-04-22"
+      }
+    ],
+    "Procedures": [
+      {
+        "display": "CT chest with contrast",
+        "performed": "2026-03-05",
+        "outcome": "5.2cm right upper lobe mass with mediastinal lymphadenopathy and bilateral lung metastases"
+      },
+      {
+        "display": "PET/CT whole body",
+        "performed": "2026-03-12",
+        "outcome": "Hypermetabolic right upper lobe mass and bilateral pulmonary metastases consistent with stage IV NSCLC"
+      },
+      {
+        "display": "Bronchoscopy with transbronchial biopsy",
+        "performed": "2026-03-15",
+        "outcome": "Adenocarcinoma of the lung, TTF-1 positive"
+      }
+    ],
+    "MedicationRequests": [],
+    "Coverage": {
+      "payer_display": "Aetna PPO",
+      "subscriber_id": "AET12345678"
+    }
+  },
+  "expected_outcome": "approved",
+  "talking_points": [
+    "All five Aetna criteria are met by the FHIR record alone — AuthBridge proves the case in seconds.",
+    "Without AuthBridge: oncology nurse spends 45-90 min per Keytruda PA. With AuthBridge: physician signs in <5 min.",
+    "$11,000+ per dose; 17 doses/year per patient — payer denial would cost the patient or hospital ~$190k. AuthBridge prevents the denial."
+  ]
+}

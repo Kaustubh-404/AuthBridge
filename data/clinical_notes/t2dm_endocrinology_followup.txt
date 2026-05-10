@@ -1,0 +1,102 @@
+2026-04-30
+
+# Endocrinology Follow-Up Note
+
+## Chief Complaint
+Type 2 diabetes mellitus, suboptimal control on current oral regimen.
+Discussion of treatment intensification.
+
+## History of Present Illness
+The patient is a 52-year-old male with type 2 diabetes mellitus diagnosed
+in January 2018. Initially managed with lifestyle measures and metformin.
+His diabetes care has been characterized by a stepwise but persistently
+inadequate response to oral therapy.
+
+**Treatment history:**
+- **Metformin:** initiated March 2024 at 500 mg BID, titrated up to maximum
+  tolerated dose of 1000 mg PO BID (2000 mg/day) over 6 weeks. He continued
+  on this regimen for approximately 14 months. A1c response: 9.6% → 8.4%.
+  GI tolerability acceptable. Despite maximum tolerated dose, A1c remained
+  above target.
+- **Sitagliptin (DPP-4 inhibitor):** added February 2025 at 100 mg PO daily,
+  while continuing metformin. Trial duration: 8 months. A1c response from
+  combination therapy: 8.4% → 8.1%. The 0.3% reduction was deemed clinically
+  inadequate. Sitagliptin was discontinued in October 2025.
+
+Today, the patient reports compliance with metformin alone since stopping
+sitagliptin. He follows a low-carbohydrate diet and walks 30 minutes daily.
+He has no symptoms of hypoglycemia. He denies polyuria, polydipsia, blurry
+vision, paresthesias, or claudication.
+
+## Past Medical History
+- Type 2 diabetes mellitus (E11.65), since 2018
+- Hyperlipidemia (E78.5), since 2019, on atorvastatin 40 mg
+- Class III obesity (E66.01), BMI 38.4
+
+## Social History
+Married, two children. Engineer (sedentary occupation). Non-smoker for 12
+years (former 5 pack-year history). Drinks 1-2 beers on weekends.
+
+## Family History
+Father: type 2 diabetes (diagnosed age 55), CAD requiring CABG age 62.
+Mother: hypertension, stroke at age 76.
+**No family history of medullary thyroid carcinoma or MEN-2 syndrome.**
+
+## Review of Systems
+Constitutional: no fever, fatigue, or weight loss. Endocrine: as in HPI;
+no thyroid symptoms. Cardiac: no chest pain, no exertional dyspnea.
+Genitourinary: no dysuria. Neurological: no numbness or tingling in
+extremities.
+
+## Physical Examination
+- Vital signs: BP 134/82, HR 76, BMI 38.4 kg/m², T 36.6°C
+- General: well-appearing, in no distress
+- Neck: no thyromegaly, no nodules palpable
+- Cardiovascular: regular rate and rhythm, no murmurs
+- Abdomen: soft, non-tender, central adiposity
+- Extremities: no peripheral edema; intact pulses; monofilament testing
+  intact; no foot ulcers or skin breakdown
+- Neurological: vibration sense intact at the great toes bilaterally
+
+## Recent Labs (2026-04-30)
+- Hemoglobin A1c: **8.9%** (above 7.0% target threshold; above policy
+  threshold for GLP-1 RA initiation)
+- Fasting glucose: 174 mg/dL
+- BMI: 38.4 kg/m²
+- Estimated GFR (CKD-EPI): 78 mL/min/1.73 m² — preserved renal function
+- Lipid panel: LDL 88, HDL 42, TG 178, non-HDL 124
+- Liver enzymes: ALT 32, AST 28 — normal
+
+## Assessment
+Type 2 diabetes mellitus with hyperglycemia (E11.65), inadequately
+controlled on metformin maximum dose plus a documented adequate trial of
+DPP-4 inhibitor. A1c 8.9%. Class III obesity (BMI 38.4) compounds
+cardiometabolic risk. No personal or family history of medullary thyroid
+carcinoma or MEN-2 syndrome. Renal function preserved. The patient meets
+all five Cigna step-therapy criteria for GLP-1 receptor agonist coverage.
+
+## Plan
+1. **Initiate semaglutide (Ozempic) 1 mg subcutaneous weekly,** starting
+   dose 0.25 mg/week with titration per package insert. The choice of GLP-1
+   RA over basal insulin or other classes is based on:
+   - A1c reduction expected ~1.5-2.0% (per SUSTAIN trial program)
+   - Cardiovascular benefit (per SUSTAIN-6, ADA 2025 standards of care
+     recommend GLP-1 RA in T2DM with high cardiovascular risk)
+   - Weight loss benefit (this patient has BMI 38.4 — clinically relevant)
+2. **Prior authorization** initiated via AuthBridge today. Cigna OAP. Step-
+   therapy documentation submitted (metformin 14 months at max dose, sita-
+   gliptin 8 months, both with documented inadequate response).
+3. **Continue metformin 1000 mg PO BID** as background therapy.
+4. **Repeat A1c, CMP, and lipid panel** in 12 weeks.
+5. **Patient education:** reviewed injection technique, expected GI side
+   effects (mostly self-limited), importance of dose escalation per
+   package, hypoglycemia risk (low as monotherapy with metformin), and
+   black-box warning regarding MTC. Patient verbalized understanding.
+6. **Goals:** A1c < 7.0% within 6 months; weight reduction 5-10% from
+   current.
+7. **Follow-up:** 3 months.
+
+---
+Provider: A. Bridge, MD (Endocrinology)
+NPI: 1234567890
+Encounter type: outpatient follow-up, 30 minutes

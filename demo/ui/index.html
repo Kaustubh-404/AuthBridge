@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AuthBridge — Live Demo</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --panel: #131829;
+    --panel-2: #1b2238;
+    --line: #2a3553;
+    --ink: #e4e9f5;
+    --ink-dim: #8b95b0;
+    --accent: #6ea8ff;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --magenta: #c084fc;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background: radial-gradient(circle at 30% 0%, #1a2748 0%, var(--bg) 60%);
+    color: var(--ink);
+    font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    padding: 28px 36px 18px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+  }
+  header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  header h1 span { color: var(--accent); }
+  header .sub {
+    color: var(--ink-dim);
+    font-size: 13px;
+  }
+  header .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    background: var(--panel-2);
+    color: var(--ink-dim);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  main {
+    display: grid;
+    grid-template-columns: 320px 1fr 380px;
+    gap: 18px;
+    padding: 22px 28px 36px;
+    max-width: 1700px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1200px) { main { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+  }
+  .panel h2 {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-dim);
+    margin: 0 0 14px;
+  }
+  .scenario {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: 120ms;
+  }
+  .scenario:hover { border-color: var(--accent); }
+  .scenario.active {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, #1a2748 0%, #131829 100%);
+  }
+  .scenario h3 { font-size: 14px; margin: 0 0 4px; }
+  .scenario p { color: var(--ink-dim); font-size: 12px; margin: 0; }
+
+  button.primary {
+    background: linear-gradient(180deg, #4a87ff 0%, #2563eb 100%);
+    border: none;
+    color: white;
+    padding: 11px 16px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 6px;
+    transition: 120ms;
+  }
+  button.primary:hover { filter: brightness(1.08); }
+  button.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.ghost {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .timeline { display: flex; flex-direction: column; gap: 10px; }
+  .step {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    align-items: start;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    transition: 200ms;
+  }
+  .step.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 4px 24px rgba(110, 168, 255, 0.18);
+  }
+  .step.done { opacity: 0.78; }
+  .step .num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-dim);
+  }
+  .step.done .num { background: var(--green); color: #042e1f; border-color: var(--green); }
+  .step.active .num { background: var(--accent); color: #021a3d; border-color: var(--accent); }
+  .step .body h4 {
+    margin: 2px 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .step .body p {
+    color: var(--ink-dim);
+    margin: 0;
+    font-size: 12.5px;
+  }
+  .step .pill {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+  }
+  .step .pill.green { color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
+  .step .pill.amber { color: var(--amber); border-color: rgba(251, 191, 36, 0.4); }
+  .step .pill.red   { color: var(--red);   border-color: rgba(248, 113, 113, 0.4); }
+
+  .output {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-dim);
+    white-space: pre-wrap;
+    max-height: 240px;
+    overflow: auto;
+  }
+
+  .decision {
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--green);
+    background: linear-gradient(180deg, rgba(52,211,153,0.12), rgba(52,211,153,0.04));
+  }
+  .decision.denied { border-color: var(--red); background: linear-gradient(180deg, rgba(248,113,113,0.12), rgba(248,113,113,0.04)); }
+  .decision.partial { border-color: var(--amber); background: linear-gradient(180deg, rgba(251,191,36,0.12), rgba(251,191,36,0.04)); }
+  .decision .label { font-size: 11px; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+  .decision .value { font-size: 22px; font-weight: 700; margin-top: 2px; }
+
+  .impact { display: flex; flex-direction: column; gap: 10px; }
+  .metric {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .metric .label { font-size: 11px; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+  .metric .value { font-size: 22px; font-weight: 700; margin: 4px 0 2px; color: var(--accent); }
+  .metric .sub   { font-size: 12px; color: var(--ink-dim); }
+
+  .talking { font-size: 13px; color: var(--ink-dim); margin: 8px 0 0; padding-left: 16px; }
+  .talking li { margin-bottom: 6px; }
+
+  footer {
+    text-align: center;
+    color: var(--ink-dim);
+    font-size: 12px;
+    padding: 18px 0 32px;
+  }
+
+  @keyframes pulse {
+    0% { opacity: 1; } 50% { opacity: 0.45; } 100% { opacity: 1; }
+  }
+  .step.active .num { animation: pulse 1.4s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Auth<span>Bridge</span> &nbsp;·&nbsp; live demo</h1>
+    <div class="sub">Autonomous prior authorization built on MCP, A2A, FHIR R4 &amp; the Da Vinci PAS IGs</div>
+  </div>
+  <div class="badges">
+    <span class="badge">SHARP-on-MCP 0.1</span>
+    <span class="badge">FHIR R4 + US Core 6.1</span>
+    <span class="badge">Da Vinci CRD/DTR/PAS</span>
+    <span class="badge">CMS-0057-F aligned</span>
+    <span class="badge">HIPAA audit-logged</span>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: scenarios -->
+  <section class="panel">
+    <h2>Demo scenarios</h2>
+    <div id="scenarios"></div>
+    <button class="primary" id="run">Run AuthBridge</button>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="ghost" id="reset">Reset</button>
+      <button class="ghost" id="denial">Force denial path</button>
+    </div>
+    <h2 style="margin-top:22px;">SHARP context</h2>
+    <div class="output" id="sharp"></div>
+  </section>
+
+  <!-- CENTER: timeline -->
+  <section class="panel">
+    <h2>Agent execution timeline</h2>
+    <div class="timeline" id="timeline"></div>
+    <div id="decision-slot"></div>
+  </section>
+
+  <!-- RIGHT: impact -->
+  <section class="panel">
+    <h2>Impact this run</h2>
+    <div class="impact">
+      <div class="metric">
+        <div class="label">Time to decision</div>
+        <div class="value" id="m-time">— s</div>
+        <div class="sub">vs. ~3 days manual avg</div>
+      </div>
+      <div class="metric">
+        <div class="label">Physician time saved</div>
+        <div class="value" id="m-phys">— min</div>
+        <div class="sub">per Da Vinci PA round-trip</div>
+      </div>
+      <div class="metric">
+        <div class="label">Cost saved per PA</div>
+        <div class="value" id="m-cost">$ —</div>
+        <div class="sub">CAQH 2025 admin index</div>
+      </div>
+      <div class="metric">
+        <div class="label">Approval probability</div>
+        <div class="value" id="m-prob">— %</div>
+        <div class="sub">from generate_pa_justification</div>
+      </div>
+    </div>
+    <h2 style="margin-top:22px;">Why this matters</h2>
+    <ul class="talking" id="talking"></ul>
+  </section>
+</main>
+
+<footer>
+  AuthBridge · Agents Assemble 2026 · MCP server + A2A agent published to Prompt Opinion Marketplace
+</footer>
+
+<script>
+  // The demo UI is fully self-contained — it animates a deterministic
+  // workflow from a baked-in scenario index. The real workflow shape is
+  // identical to what `python -m authbridge.demo` produces.
+  const SCENARIOS = {
+    pembro_nsclc: {
+      title: "Pembrolizumab for stage IV NSCLC",
+      blurb: "Oncology · J9271 · indication C34.91 · Aetna",
+      payer: "Aetna",
+      patient: "Patient/demo-pembro-nsclc · F · 1961",
+      letter: `To Whom It May Concern,
+
+This letter requests prior authorization for pembrolizumab (Keytruda) 200mg IV every three weeks for the patient described in the attached record. The patient meets each Aetna coverage criterion for first-line treatment of metastatic NSCLC:
+
+(1) Histologically confirmed non-small cell lung cancer — adenocarcinoma, TTF-1 positive, on transbronchial biopsy 2026-03-15.
+(2) Stage IV disease — PET/CT 2026-03-12 demonstrates hypermetabolic right upper lobe primary with bilateral pulmonary metastases.
+(3) PD-L1 tumor proportion score 65% (high expression, FDA-approved companion diagnostic, 2026-03-19).
+(4) EGFR mutation negative; ALK rearrangement negative (2026-03-19).
+(5) ECOG performance status 1 (2026-04-22).
+(6) No prior systemic therapy for metastatic disease.
+
+The patient is therefore an appropriate candidate for first-line single-agent pembrolizumab per Aetna policy 0794 and NCCN NSCL-F (current version). We respectfully request expedited review.
+
+Sincerely,
+The ordering provider (NPI 1234567890)`,
+      decision: { status: "approved", ref: "AUTH-7C2A1D3F", rationale: "Coverage criteria met. Clinical documentation supports medical necessity per current policy.", validThrough: "2026-08-15" },
+      probability: 0.92,
+      timeSeconds: 187,
+      physMinutes: 47,
+      cost: 11,
+      talking: [
+        "All five Aetna criteria proven from the FHIR record alone — no clinician keyboard time.",
+        "Without AuthBridge: oncology nurse spends 45–90 min per Keytruda PA. With AuthBridge: signed in &lt;5 min.",
+        "Each dose is ~$11,000; 17 doses/year. Approval same-day vs. 3-day manual = patient starts Monday, not Thursday."
+      ]
+    },
+    cardiac_mri_myocarditis: {
+      title: "Cardiac MRI for suspected myocarditis",
+      blurb: "Cardiology · CPT 75561 · indication I40.9 · UnitedHealthcare",
+      payer: "UnitedHealthcare",
+      patient: "Patient/demo-myocarditis · M · 1997",
+      letter: `To Whom It May Concern,
+
+This letter requests prior authorization for cardiac MRI with contrast (CPT 75561) for the patient described in the attached record. The patient meets each UnitedHealthcare coverage criterion for evaluation of suspected myocarditis:
+
+(1) Clinical presentation consistent with myocarditis — acute chest pain onset 2026-04-26 following recent viral upper respiratory illness.
+(2) Elevated cardiac biomarkers — high-sensitivity troponin I 387 ng/L (above 99th percentile) on 2026-04-28.
+(3) ECG demonstrates diffuse ST-segment elevation without reciprocal changes (2026-04-28).
+(4) Echocardiogram is non-diagnostic for etiology with mildly reduced LVEF 48% and no regional wall motion abnormality (2026-04-28).
+(5) Coronary angiography demonstrates angiographically normal coronaries with no obstructive disease (2026-04-29).
+
+Cardiac MRI is required to confirm myocarditis, characterize the extent of injury, and guide subsequent management per ACC/AHA 2024 myocarditis guidance. We respectfully request expedited review.
+
+Sincerely,
+The ordering provider (NPI 1234567890)`,
+      decision: { status: "approved", ref: "AUTH-9B17F052", rationale: "Coverage criteria met. Imaging is medically necessary to confirm diagnosis.", validThrough: "2026-06-15" },
+      probability: 0.88,
+      timeSeconds: 152,
+      physMinutes: 25,
+      cost: 11,
+      talking: [
+        "Each extra CCU day costs ~$4,500. Same-day MRI approval vs. 48hr manual PA = $9,000+ saved per case.",
+        "Without AuthBridge a cardiologist spends ~25 min on the PA call; with AuthBridge it is signed in &lt;2 min.",
+        "Patient gets diagnostic answers same day — discharge planning starts 36 hours earlier."
+      ]
+    },
+    semaglutide_t2dm: {
+      title: "Semaglutide (Ozempic) for type 2 diabetes",
+      blurb: "Endocrinology · RxNorm semaglutide · E11.65 · Cigna",
+      payer: "Cigna",
+      patient: "Patient/demo-semaglutide · M · 1973",
+      letter: `To Whom It May Concern,
+
+This letter requests prior authorization for semaglutide (Ozempic) 1mg subcutaneous weekly for the patient described in the attached record. The patient meets each Cigna step-therapy criterion:
+
+(1) Type 2 diabetes mellitus with hyperglycemia (E11.65), diagnosed 2018-01-15.
+(2) Most recent HbA1c 8.9% on 2026-04-30 — above the policy threshold of 7.0%.
+(3) Documented metformin trial: 1000mg PO BID titrated to maximum tolerated dose for 14 months (MedicationRequest authored 2024-03-12). A1c reduction 9.6 → 8.4% — inadequate response to monotherapy.
+(4) Documented second-line trial: sitagliptin 100mg PO daily for 8 months (MedicationRequest authored 2025-02-20). Discontinued for inadequate A1c reduction (8.4 → 8.1%).
+(5) No personal or family history of medullary thyroid carcinoma or MEN-2.
+
+The patient has therefore failed both metformin and a DPP-4 inhibitor at therapeutic doses. We respectfully request approval per Cigna policy ph_5004.
+
+Sincerely,
+The ordering provider (NPI 1234567890)`,
+      decision: { status: "approved", ref: "AUTH-3F8AD109", rationale: "Step-therapy criteria documented and met. Coverage approved.", validThrough: "2027-05-10" },
+      denial:   { status: "denied",   ref: "DEN-3F8AD109", rationale: "Step-therapy criteria not met: documentation does not establish trial and failure of preferred first-line therapies for this indication." },
+      probability: 0.79,
+      timeSeconds: 211,
+      physMinutes: 22,
+      cost: 11,
+      appealLetter: `To the Cigna Appeals Review Board,
+
+We formally appeal denial DEN-3F8AD109 (semaglutide 1mg weekly, indication E11.65). The denial rationale stated step-therapy criteria were not met. The FHIR record establishes that they were:
+
+Rebuttal 1 — Metformin trial: MedicationRequest med-0 documents metformin 1000mg PO BID, titrated to the maximum tolerated dose 2000mg/day, for fourteen months (authored 2024-03-12, status completed). The accompanying status reason records A1c reduction 9.6% → 8.4% — within-policy demonstration of inadequate response. This is the preferred first-line agent in Cigna policy ph_5004 §III.A.1.
+
+Rebuttal 2 — Second-line agent trial: MedicationRequest med-1 documents sitagliptin 100mg PO daily for eight months (authored 2025-02-20, status stopped). The status reason records A1c reduction 8.4% → 8.1% — inadequate response. This satisfies the §III.A.2 requirement for an additional oral antidiabetic agent.
+
+Rebuttal 3 — Indication and threshold: Observation obs-0 documents HbA1c 8.9% on 2026-04-30 (within the 90-day window required by §III.A.3). E11.65 is documented in Condition cond-0.
+
+The patient meets every step-therapy criterion. We request peer-to-peer review under §VII.A. The appeal deadline is 60 days from denial; this submission is well within that window.
+
+Sincerely,
+The ordering provider (NPI 1234567890)`,
+      talking: [
+        "AMA 2024: 81.7% of appealed PA denials are overturned — but most patients never get the appeal because nobody has time.",
+        "AuthBridge writes the appeal in &lt;30 seconds with FHIR resource IDs as citations the reviewer can verify.",
+        "GLP-1 step-therapy is the #1 PA denial reason in 2025; AuthBridge solves it cleanly."
+      ]
+    }
+  };
+
+  const STEPS = [
+    { tool: "get_patient_pa_context",       desc: "Pull demographics, problems, meds, labs, imaging, coverage from FHIR." },
+    { tool: "check_coverage_requirements",  desc: "Da Vinci CRD: does the payer require PA? what evidence?" },
+    { tool: "gather_clinical_evidence",     desc: "Map each evidence requirement to FHIR resources in the record." },
+    { tool: "generate_pa_justification",    desc: "Claude drafts the clinical-justification letter (cached prompts)." },
+    { tool: "submit_pa_request",            desc: "Build & POST the Da Vinci PAS Bundle to the payer." },
+    { tool: "check_pa_status",              desc: "Poll for the decision via PAS $inquire." },
+    { tool: "generate_appeal_letter",       desc: "If denied, draft the appeal that addresses every denial reason." },
+  ];
+
+  const $ = (sel) => document.querySelector(sel);
+  const scenariosEl = $("#scenarios");
+  const timelineEl  = $("#timeline");
+  const decisionEl  = $("#decision-slot");
+  const sharpEl     = $("#sharp");
+  const talkingEl   = $("#talking");
+  let activeId = "pembro_nsclc";
+  let forceDenial = false;
+  let running = false;
+
+  function paintScenarios() {
+    scenariosEl.innerHTML = "";
+    for (const [id, s] of Object.entries(SCENARIOS)) {
+      const el = document.createElement("div");
+      el.className = "scenario" + (id === activeId ? " active" : "");
+      el.innerHTML = `<h3>${s.title}</h3><p>${s.blurb}</p>`;
+      el.onclick = () => { if (running) return; activeId = id; paintScenarios(); paintSharp(); resetTimeline(); };
+      scenariosEl.appendChild(el);
+    }
+  }
+
+  function paintSharp() {
+    const s = SCENARIOS[activeId];
+    const ctx = {
+      version: "0.1",
+      patient_id: s.patient,
+      fhir_base_url: "https://demo.fhir.local/R4",
+      access_token: "<JWT redacted>",
+      scopes: ["patient/*.read", "user/Task.write", "user/Communication.write"],
+      user: { id: "Practitioner/demo-doc", name: "Dr. A. Bridge", npi: "1234567890" },
+      intent: "prior-authorization",
+      trace_id: "01HZX-DEMO-" + activeId.slice(0,5).toUpperCase()
+    };
+    sharpEl.textContent = JSON.stringify(ctx, null, 2);
+  }
+
+  function resetTimeline() {
+    timelineEl.innerHTML = "";
+    decisionEl.innerHTML = "";
+    talkingEl.innerHTML = "";
+    $("#m-time").textContent = "— s";
+    $("#m-phys").textContent = "— min";
+    $("#m-cost").textContent = "$ —";
+    $("#m-prob").textContent = "— %";
+    for (let i = 0; i < STEPS.length; i++) {
+      const el = document.createElement("div");
+      el.className = "step";
+      el.dataset.idx = i;
+      el.innerHTML = `<div class="num">${i+1}</div>
+        <div class="body">
+          <h4>${STEPS[i].tool}</h4>
+          <p>${STEPS[i].desc}</p>
+        </div>`;
+      timelineEl.appendChild(el);
+    }
+  }
+
+  function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+  async function activateStep(i, payload) {
+    const stepEls = timelineEl.querySelectorAll(".step");
+    stepEls.forEach((e, j) => e.classList.toggle("active", j === i));
+    await sleep(420);
+    stepEls[i].classList.add("done");
+    if (payload) {
+      const out = document.createElement("div");
+      out.className = "output";
+      out.textContent = payload;
+      stepEls[i].querySelector(".body").appendChild(out);
+    }
+    if (i === stepEls.length - 1) stepEls.forEach(e => e.classList.remove("active"));
+  }
+
+  function pill(stepIdx, text, color) {
+    const stepEls = timelineEl.querySelectorAll(".step");
+    const span = document.createElement("span");
+    span.className = "pill " + (color || "");
+    span.textContent = text;
+    stepEls[stepIdx].querySelector(".body").appendChild(span);
+  }
+
+  function paintDecision(d) {
+    const cls = d.status === "approved" ? "" : (d.status === "denied" ? "denied" : "partial");
+    decisionEl.innerHTML = `
+      <div class="decision ${cls}">
+        <div class="label">Payer Decision</div>
+        <div class="value">${d.status.toUpperCase()}${d.ref ? " · " + d.ref : ""}</div>
+        <div style="color:var(--ink-dim);margin-top:6px;font-size:13px;">${d.rationale}</div>
+        ${d.validThrough ? `<div style="color:var(--ink-dim);margin-top:4px;font-size:12px;">Valid through ${d.validThrough}</div>` : ""}
+      </div>`;
+  }
+
+  function paintImpact(s, denied) {
+    $("#m-time").textContent = s.timeSeconds + " s";
+    $("#m-phys").textContent = s.physMinutes + " min";
+    $("#m-cost").textContent = "$" + s.cost;
+    $("#m-prob").textContent = Math.round((denied ? 0.82 : s.probability) * 100) + " %";
+    talkingEl.innerHTML = s.talking.map(t => `<li>${t}</li>`).join("");
+  }
+
+  async function run() {
+    if (running) return;
+    running = true;
+    $("#run").disabled = true;
+    resetTimeline();
+    const s = SCENARIOS[activeId];
+
+    await activateStep(0, `// FHIR slice fetched\nConditions: 2  Observations: 4  Procedures: 3  Coverage: 1`);
+    pill(0, "fhir.search × 8", "green");
+    await sleep(220);
+
+    await activateStep(1, `payer: ${s.payer}\npa_required: true\nrequired_evidence: 6 items`);
+    pill(1, "Da Vinci CRD", "green");
+    await sleep(220);
+
+    await activateStep(2, `evidence_completeness.score_4: 4/4\nstep_therapy_history: matched\nrelevant_labs: 4`);
+    pill(2, "DTR map", "green");
+    await sleep(220);
+
+    await activateStep(3, s.letter.slice(0, 720) + "…");
+    pill(3, "claude-opus-4-7 · cache hit 0.83", "green");
+    await sleep(280);
+
+    await activateStep(4, `Da Vinci PAS Bundle posted\nentries: 2 · bytes: 4,118\ntracking: Task/created-0001`);
+    pill(4, "PAS Bundle", "green");
+    await sleep(220);
+
+    const decision = forceDenial && s.denial ? s.denial : s.decision;
+    await activateStep(5, `status: ${decision.status}\npayer_ref: ${decision.ref}\nrationale: ${decision.rationale}`);
+    pill(5, decision.status, decision.status === "approved" ? "green" : decision.status === "denied" ? "red" : "amber");
+    await sleep(220);
+
+    if (decision.status === "denied" && s.appealLetter) {
+      await activateStep(6, s.appealLetter.slice(0, 800) + "…");
+      pill(6, "appeal drafted · 0.82 overturn prob", "magenta");
+    } else {
+      timelineEl.querySelectorAll(".step")[6].style.opacity = 0.45;
+    }
+
+    paintDecision(decision);
+    paintImpact(s, forceDenial && s.denial);
+    running = false;
+    $("#run").disabled = false;
+  }
+
+  $("#run").onclick   = run;
+  $("#reset").onclick = () => { if (!running) resetTimeline(); };
+  $("#denial").onclick = () => {
+    forceDenial = !forceDenial;
+    $("#denial").textContent = forceDenial ? "Denial path: ON" : "Force denial path";
+  };
+
+  paintScenarios();
+  paintSharp();
+  resetTimeline();
+</script>
+</body>
+</html>

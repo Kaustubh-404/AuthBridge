@@ -1,0 +1,22 @@
+# Railway deployment config for AuthBridge.
+# Reference: https://docs.railway.com/reference/config-as-code
+
+[build]
+builder = "NIXPACKS"
+
+[deploy]
+startCommand = "python -m authbridge.server"
+healthcheckPath = "/health"
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5
+
+# Environment variables to set in the Railway dashboard, NOT here:
+#   ANTHROPIC_API_KEY            (required — your sk-ant-... key)
+#   AUTHBRIDGE_MODEL             (optional — defaults to claude-opus-4-7)
+#   DEMO_MODE                    (optional — defaults to true)
+#   LOG_LEVEL                    (optional — INFO | WARNING | DEBUG)
+#
+# PORT is set automatically by Railway and our server reads it as the
+# default for --port. AUTHBRIDGE_TRANSPORT defaults to "sse" whenever PORT
+# is set, so you do not need to override it.

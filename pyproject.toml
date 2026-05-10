@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "authbridge"
+version = "0.1.0"
+description = "Autonomous Prior Authorization Intelligence Platform — MCP server + A2A agent for the Agents Assemble hackathon"
+authors = [{name = "Kaustubh Pardeshi", email = "kaustubhpardeshi2003@gmail.com"}]
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+readme = "README.md"
+keywords = ["healthcare", "fhir", "mcp", "a2a", "prior-authorization", "smart-on-fhir", "sharp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Healthcare Industry",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+
+[project.scripts]
+authbridge = "authbridge.server:main"
+authbridge-demo = "authbridge.demo:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+authbridge = ["py.typed"]

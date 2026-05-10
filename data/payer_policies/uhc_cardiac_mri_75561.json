@@ -1,0 +1,22 @@
+{
+  "payer": "UnitedHealthcare",
+  "payer_id": "UHC",
+  "service_code": "75561",
+  "service_system": "http://www.ama-assn.org/go/cpt",
+  "service_display": "Cardiac MRI with contrast",
+  "pa_required": true,
+  "criteria_summary": "Cardiac MRI with contrast is covered for evaluation of suspected myocarditis when ALL of the following are met: (1) Clinical presentation consistent with myocarditis (chest pain, dyspnea, or arrhythmia within preceding 30 days); (2) Elevated cardiac biomarkers (troponin > 99th percentile) OR new ECG changes consistent with myocardial injury; (3) Echocardiogram has been performed and is non-diagnostic OR demonstrates regional wall motion abnormality without obstructive coronary disease on angiography; (4) Cardiac MRI is being performed at a facility with cardiac MRI expertise per ACC/AHA guidelines.",
+  "required_evidence": [
+    "Clinical history of presenting symptoms within last 30 days",
+    "Cardiac biomarker results (troponin) within last 14 days",
+    "ECG within last 14 days",
+    "Echocardiogram report within last 30 days",
+    "Coronary angiography report (if available) excluding obstructive CAD"
+  ],
+  "step_therapy": [],
+  "typical_turnaround_hours": 48,
+  "appeal_success_rate": 0.78,
+  "policy_url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/cardiac-mri.pdf",
+  "cpt_codes": ["75561", "75563"],
+  "icd10_indications": ["I40", "I41", "I51.4", "R07.9"]
+}

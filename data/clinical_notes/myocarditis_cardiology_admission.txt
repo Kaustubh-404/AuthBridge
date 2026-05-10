@@ -1,0 +1,90 @@
+2026-04-29
+
+# Cardiology Admission Note
+
+## Chief Complaint
+Substernal chest pain with elevated troponin, two weeks after viral upper
+respiratory illness.
+
+## History of Present Illness
+The patient is a 28-year-old male, previously healthy, who presented to the
+ED on 2026-04-28 with three days of intermittent substernal chest pain
+described as pressure-like, 6/10 in intensity, worse with deep inspiration
+and partially relieved by leaning forward. No radiation. Associated with
+mild dyspnea on exertion. No syncope, no palpitations, no diaphoresis.
+
+Two weeks prior (mid-April), the patient had a self-limited viral upper
+respiratory illness with low-grade fever, sore throat, and rhinorrhea
+lasting approximately 5 days. Symptoms resolved without antibiotics. He
+returned to baseline activity, then developed the current chest pain
+several days afterward.
+
+In the ED, high-sensitivity troponin I was elevated at **387 ng/L** (upper
+reference limit 19 ng/L). Repeat at 6 hours: 412 ng/L. ECG showed diffuse
+ST-segment elevation in the precordial and inferior leads without reciprocal
+changes — pattern consistent with pericardial/myocardial inflammation rather
+than focal ischemia.
+
+The patient was admitted for further workup and continuous cardiac
+monitoring.
+
+## Past Medical History
+None significant.
+
+## Social History
+College student. Lives in dormitory with roommates, several of whom were
+sick with similar URI symptoms in early April. Exercises 3-4x/week (running,
+recreational basketball). Does not smoke; drinks alcohol on weekends (~4-6
+drinks). Denies illicit substances or anabolic steroids.
+
+## Family History
+No family history of premature coronary artery disease, sudden cardiac
+death, cardiomyopathy, or arrhythmia.
+
+## Physical Examination
+- Vital signs: BP 118/72, HR 88, RR 16, SpO2 97% RA, T 37.1°C
+- General: alert, mild discomfort but no acute distress
+- Cardiovascular: regular rate and rhythm; no rubs, gallops, or murmurs;
+  no pericardial friction rub
+- Pulmonary: clear bilaterally, no rales
+- Extremities: no edema; pulses 2+ symmetric
+- No JVD; no peripheral signs of heart failure
+
+## Workup So Far
+- Transthoracic echocardiogram (2026-04-28): mildly reduced LVEF estimated
+  at 48%. No regional wall motion abnormality. No pericardial effusion. No
+  valvular pathology. Findings non-diagnostic for etiology.
+- Coronary angiography (2026-04-29): angiographically normal coronary
+  arteries. No obstructive coronary artery disease.
+- CRP elevated at 28 mg/L; ESR 42 mm/hr.
+- Influenza, COVID-19, and respiratory viral panel: negative.
+
+## Assessment
+Suspected acute viral myocarditis, post-URI. Differential includes peri-
+myocarditis given the diffuse ST elevation and chest pain pattern.
+Coronary disease has been excluded. Definitive diagnosis requires cardiac
+MRI to demonstrate myocardial edema and/or late gadolinium enhancement
+patterns characteristic of myocarditis.
+
+## Plan
+1. **Cardiac MRI with gadolinium contrast** (CPT 75561) — ordered today.
+   Indication: confirm myocarditis, characterize extent of injury, guide
+   subsequent management per ACC/AHA 2024 guidance on myocarditis.
+2. **Prior authorization** for the MRI initiated via AuthBridge today.
+   UnitedHealthcare Choice Plus.
+3. **Continuous telemetry** in CCU until troponin trends down and patient is
+   24 hours arrhythmia-free.
+4. **Activity restriction:** strict bed rest with bathroom privileges.
+   Counseled patient to abstain from competitive athletics and intense
+   exercise for at least 6 months pending repeat imaging and biomarker
+   resolution per ESC 2024 sports guidance.
+5. **Supportive care:** acetaminophen for pain (NSAIDs avoided in suspected
+   myocarditis). No corticosteroids unless biopsy-proven specific etiology.
+6. **Repeat troponin and BNP** every 12 hours.
+7. **Discharge planning** contingent on MRI findings, biomarker downtrend,
+   and arrhythmia-free 24-hour telemetry.
+
+---
+Provider: A. Bridge, MD (Cardiology)
+NPI: 1234567890
+Encounter type: inpatient cardiology consultation

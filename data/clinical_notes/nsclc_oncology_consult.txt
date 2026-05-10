@@ -1,0 +1,90 @@
+2026-04-22
+
+# Medical Oncology Consultation
+
+## Chief Complaint
+Newly diagnosed metastatic non-small cell lung cancer. Referred for treatment planning.
+
+## History of Present Illness
+The patient is a 64-year-old female who presented to her primary care physician
+on 2026-03-02 with a six-week history of progressive dyspnea on exertion,
+nonproductive cough, and unintentional 8 kg weight loss. CT chest with contrast
+on 2026-03-05 demonstrated a 5.2 cm right upper lobe mass with mediastinal
+lymphadenopathy and bilateral pulmonary metastases. PET/CT on 2026-03-12
+confirmed hypermetabolic activity in the right upper lobe primary lesion and
+bilateral pulmonary metastases consistent with stage IV disease.
+
+Bronchoscopy with transbronchial biopsy was performed on 2026-03-15;
+histopathology returned adenocarcinoma of the lung, TTF-1 positive. Molecular
+profiling (NGS panel) on 2026-03-19 demonstrated:
+
+- PD-L1 tumor proportion score: **65%** (high expression, FDA-approved
+  companion diagnostic, Dako 22C3 pharmDx)
+- EGFR mutation analysis: negative for sensitizing mutations
+- ALK rearrangement: negative
+- ROS1, BRAF V600E, KRAS G12C, MET exon 14, RET, NTRK: negative
+
+Today's visit is for staging confirmation and treatment plan.
+
+## Past Medical History
+- Hypertension, well-controlled on amlodipine
+- Former 30 pack-year smoker; quit 2018
+
+## Social History
+Lives with husband of 38 years; supportive home environment. Retired teacher.
+Independent ADLs/IADLs. Drinks alcohol socially (≤2 drinks/week). No illicit
+substances.
+
+## Family History
+Mother: breast cancer, age 71. Father: myocardial infarction, age 68.
+No known lung cancer in first-degree relatives.
+
+## Physical Examination
+- Vital signs: BP 132/78, HR 78, RR 16, SpO2 96% on RA, T 36.8°C
+- General: well-appearing, in no acute distress
+- HEENT: no cervical or supraclavicular lymphadenopathy
+- Cardiovascular: regular rate and rhythm, no murmurs
+- Pulmonary: decreased breath sounds RUL, scattered crackles bilaterally,
+  no wheezing
+- Extremities: no edema or clubbing
+- Neuro: alert and oriented x 3, cranial nerves grossly intact, no focal
+  deficits
+
+## Performance Status
+ECOG performance status: **1** (symptomatic but ambulatory; restricted in
+strenuous activity, able to carry out work of a light or sedentary nature).
+
+## Assessment
+Metastatic adenocarcinoma of the lung (NSCLC), stage IV (cT3 cN2 cM1c per
+AJCC 8th edition), PD-L1 high, no actionable driver mutations, ECOG 1, no
+prior systemic therapy. Excellent candidate for first-line immunotherapy.
+
+## Plan
+1. **First-line therapy:** Pembrolizumab (Keytruda) 200 mg IV every 3 weeks,
+   single agent. This is supported by KEYNOTE-024 and current NCCN
+   non-squamous NSCLC guidelines (Category 1 recommendation for PD-L1 ≥ 50%,
+   no driver mutations, ECOG 0-1).
+2. **Prior authorization:** initiated today via AuthBridge. Aetna PPO. Order
+   submitted with full criteria documentation.
+3. **Baseline labs:** CBC with differential, CMP, LDH, TSH, cortisol,
+   hepatitis B/C panel — drawn today.
+4. **Brain MRI with contrast** to rule out CNS metastases — ordered, expected
+   within 7 days.
+5. **Patient education:** discussed mechanism of immunotherapy, expected
+   benefit (median OS ~30 months in this population per KEYNOTE-024 5-year
+   data), and potential immune-related adverse events (pneumonitis, colitis,
+   hepatitis, endocrinopathies). Patient verbalized understanding.
+6. **Follow-up:** infusion appointment to be scheduled once PA is approved
+   and brain MRI is reviewed. Restaging CT chest/abdomen/pelvis in 6 weeks.
+7. **Goals of care discussion:** initiated today; patient prefers full-code
+   status with focus on quality of life. Will continue conversation at
+   subsequent visits.
+
+The patient was informed of the treatment plan and expressed agreement.
+Risks, benefits, and alternatives — including chemotherapy combinations and
+clinical trial options — were discussed in detail.
+
+---
+Provider: A. Bridge, MD (Medical Oncology)
+NPI: 1234567890
+Encounter type: outpatient consultation, 60 minutes face-to-face
