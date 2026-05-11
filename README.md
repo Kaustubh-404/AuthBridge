@@ -8,65 +8,81 @@ Built for the [Agents Assemble: The Healthcare AI Endgame](https://agents-assemb
 
 ---
 
-## What It Is
+## Live deployment
 
-AuthBridge is a **real multi-agent prior authorization system**, not a hardcoded script. It pairs a SHARP-on-MCP server (the **Superpower**, exposing 7 FHIR/PA tools) with a Claude-driven A2A agent (the **Superhero**) that, given an EHR launch context, **autonomously decides** which tools to call, in what order, with what arguments — until it has either an approval, a denial with appeal drafted, or an info-request response.
+| | |
+|--|--|
+| **🟢 Marketplace listing** | **[app.promptopinion.ai/marketplace/mcp/019e10ce-9b64-7665-a785-ed7d8e62e510](https://app.promptopinion.ai/marketplace/mcp/019e10ce-9b64-7665-a785-ed7d8e62e510)** ← install AuthBridge into any Prompt Opinion workspace in one click |
+| **MCP server (production)** | https://authbridge-production-a639.up.railway.app |
+| **Agent card** | https://authbridge-production-a639.up.railway.app/.well-known/agent-card.json |
+| **MCP endpoint** | https://authbridge-production-a639.up.railway.app/mcp |
+| **A2A endpoint** | https://authbridge-production-a639.up.railway.app/a2a |
+| **Health** | https://authbridge-production-a639.up.railway.app/health |
+| **Platform** | Deployed on Prompt Opinion ([app.promptopinion.ai](https://app.promptopinion.ai)) as MCP Server + BYO Agent **AuthBridge Reviewer** |
+| **Hosting** | Railway (Nixpacks) · permanent, no cold starts |
 
-The orchestration is **not pre-programmed**. The agent uses Anthropic's tool-use API (`claude-opus-4-7`) to plan and execute. In our verification runs, Claude:
+---
 
-- ran independent tools in parallel on iteration 1 (it figured out independence on its own),
-- re-ran `gather_clinical_evidence` autonomously when the payer responded with `info-requested`,
-- and **refused to fabricate step-therapy evidence or auto-resubmit** when the FHIR record genuinely lacked it — surfacing the gap to the clinician instead.
+## What it does (verified live)
 
-The "payer" in demo mode is also a Claude call (the **shadow payer**) that reads the actual policy and the submitted evidence packet and renders a reasoned verdict. There is no hash-based mock — when the case is strong, the shadow payer approves it; when it's weak, it denies or requests more info, with rationale.
+AuthBridge is a **real Claude-driven multi-agent prior-authorization system** — not a scripted demo. Given a clinician's order, the agent autonomously decides which of seven tools to call, in what order, with what arguments, until it has either approved the request, drafted an appeal on denial, or flagged a documentation gap.
 
-It is built directly on the standards the CMS-0057-F Final Rule mandates by **January 1, 2027**:
+**Live runs verified across three specialties on the Prompt Opinion platform:**
 
-- **Da Vinci CRD** (Coverage Requirements Discovery) — does this order need PA?
-- **Da Vinci DTR** (Documentation Templates and Rules) — what evidence is required?
-- **Da Vinci PAS** (Prior Authorization Support) — submit and track the request.
-- **SHARP-on-MCP** — propagate the SMART-on-FHIR context to every downstream agent.
+| Specialty | Service | Indication | Outcome | Auth # |
+|-----------|---------|------------|---------|--------|
+| Oncology | Pembrolizumab 200mg IV q3wk (J9271) | Stage IV NSCLC (C34.91) | APPROVED | AUTH-C39B995E |
+| Cardiology | Cardiac MRI w/ contrast (CPT 75561) | Suspected myocarditis (I40.9) | APPROVED | AUTH-50F02DC4 |
+| Endocrinology | Semaglutide 1mg SC weekly | T2DM with hyperglycemia (E11.65) | APPROVED w/ step-therapy citation | AUTH-D061F943 |
 
-## Why It Wins
+**Safety property verified live:** when the wrong-patient context was bound to a semaglutide request, the agent stopped after `gather_clinical_evidence` and refused to fabricate step-therapy history — exactly what the system prompt's anti-fabrication rule mandates.
 
-| Criterion | AuthBridge |
-|-----------|-----------|
-| **AI Factor** | LLM-only feasible: requires reading payer criteria PDFs, reasoning over a longitudinal FHIR record, and drafting clinical narrative. Rule engines have failed at this for 30 years. |
-| **Potential Impact** | $1.3B/yr admin spend on PA · 13 hr/physician/week · 93% of physicians say PA delays care · 23% have had PA cause hospitalization · 8% have had PA cause permanent harm or death (AMA 2024). |
-| **Feasibility** | CMS-0057-F mandates exactly this FHIR PA API by Jan 1, 2027. We are building the agent layer on top of legally-required infrastructure. HIPAA-compliant by design (no PHI at rest, OAuth scoped, audit-logged). |
+---
 
 ## Architecture
 
+```mermaid
+flowchart TB
+    EHR[EHR / SMART on FHIR Launch] -->|patient_id + access_token| PO[Prompt Opinion Platform]
+    PO -->|X-FHIR-Server-URL<br/>X-FHIR-Access-Token<br/>X-Patient-ID| AGENT[AuthBridge Reviewer A2A Agent]
+    AGENT --> MCP[AuthBridge MCP Server<br/>7 tools]
+    MCP --> FHIR[FHIR R4 Server]
+    MCP --> CLAUDE[Claude Opus 4.7<br/>justification + shadow payer]
+    MCP --> AUDIT[HIPAA Audit Log]
 ```
-EHR (SMART on FHIR launch)
-     │  patient_id + access_token
-     ▼
-Prompt Opinion Platform
-     │  SHARP context
-     ▼
-┌──────────────────────────────────────────────────────────┐
-│ AuthBridge A2A Agent  (orchestrator)                     │
-│   ├─ Clinical Context Sub-task                           │
-│   ├─ Coverage Requirements Sub-task                      │
-│   ├─ Justification Drafting Sub-task                     │
-│   ├─ Submission Sub-task                                 │
-│   └─ Status / Appeal Sub-task                            │
-│                                                          │
-│   uses ↓                                                 │
-│                                                          │
-│ AuthBridge MCP Server  (7 tools)                         │
-│   1. get_patient_pa_context                              │
-│   2. check_coverage_requirements                         │
-│   3. gather_clinical_evidence                            │
-│   4. generate_pa_justification                           │
-│   5. submit_pa_request                                   │
-│   6. check_pa_status                                     │
-│   7. generate_appeal_letter                              │
-└──────────────────────────────────────────────────────────┘
-     │
-     ▼
-FHIR R4 server  (HAPI test / Epic / Cerner / Oracle Health)
-```
+
+**Seven MCP tools, in execution order:**
+1. `get_patient_pa_context` — pulls demographics, conditions, meds, labs, coverage from FHIR
+2. `check_coverage_requirements` — Da Vinci CRD: PA required? what evidence?
+3. `gather_clinical_evidence` — maps each policy requirement to FHIR resources
+4. `generate_pa_justification` — Claude drafts the clinical narrative
+5. `submit_pa_request` — builds Da Vinci PAS Bundle, POSTs to FHIR
+6. `check_pa_status` — shadow payer (Claude) renders reasoned verdict
+7. `generate_appeal_letter` — on denial, drafts the rebuttal
+
+---
+
+## Why this wins on judging criteria
+
+| Criterion | AuthBridge |
+|-----------|-----------|
+| **AI Factor** | LLM-only feasible — payer policies are free-text PDFs, FHIR records are longitudinal, justification narratives need clinical voice. Rule engines have failed at this for 30 years. |
+| **Potential Impact** | $1.3B/yr admin spend on PA · 13 hr/physician/week · 93% of physicians say PA delays care · 23% have had PA cause hospitalization (AMA 2024). |
+| **Feasibility** | CMS-0057-F mandates FHIR PA infrastructure by Jan 1, 2027. We are the agent layer on top of legally-required pipes. HIPAA-aligned by design. |
+
+---
+
+## Standards implemented
+
+- **FHIR R4** with US Core 6.1 profiles
+- **SMART App Launch v2.0** (OAuth 2.0 + scope enforcement)
+- **Da Vinci CRD / DTR / PAS** Implementation Guides
+- **CDS Hooks 2.0** (order-select / order-sign)
+- **SHARP-on-MCP** (per [docs.promptopinion.ai/fhir-context/mcp-fhir-context](https://docs.promptopinion.ai/fhir-context/mcp-fhir-context)) — patient + token + scopes propagated via X-FHIR-* HTTP headers
+- **A2A Protocol v1.0** (agent card at /.well-known/agent-card.json; FHIR context in message.metadata)
+- **Bulk FHIR Data Access** ($export) for population-level pre-auth screening
+
+---
 
 ## Quick Start
 
@@ -77,9 +93,9 @@ pip install -r requirements.txt
 
 # 2. Configure
 cp .env.example .env
-# edit .env to add ANTHROPIC_API_KEY and FHIR_BASE_URL
+# edit .env: add ANTHROPIC_API_KEY=sk-ant-...
 
-# 3. Run the real Claude-driven agent against a demo scenario
+# 3. Run the real Claude-driven agent locally
 python -m authbridge.demo --scenario pembro_nsclc
 
 # 4. Or run all three scenarios
@@ -88,81 +104,78 @@ python -m authbridge.demo --scenario all
 # 5. Force the denial → appeal path
 python -m authbridge.demo --scenario semaglutide_t2dm --simulate-denial
 
-# 6. Use the legacy hardcoded sequence (no API key needed) for offline tests
-python -m authbridge.demo --scenario pembro_nsclc --scripted
+# 6. Run the MCP server in HTTP mode
+python -m authbridge.server --transport sse --port 8080
 
-# 7. Run the MCP server (stdio for local dev, sse for Prompt Opinion deployment)
-python -m authbridge.server                                 # stdio (default)
-python -m authbridge.server --transport sse --port 8080     # http+sse
+# 7. Use the legacy hardcoded sequence (no API key needed) for offline tests
+python -m authbridge.demo --scenario pembro_nsclc --scripted
 ```
 
-The MCP server exposes:
-- `tools/list` — the 7-tool catalog
-- `tools/call` — invoke a single tool
-- `agent/run` — invoke the full Claude-driven agent loop for one PA order
+---
 
-## Demo Scenarios
-
-Three pre-built scenarios live in `data/examples/`:
-
-1. **Pembrolizumab for NSCLC** — high-cost oncology PA, the canonical pain case.
-2. **Cardiac MRI for suspected myocarditis** — imaging PA, requires guideline citation.
-3. **Semaglutide (Ozempic) for type 2 diabetes** — GLP-1 PA with strict step-therapy criteria.
-
-Each demonstrates a different PA pattern (medical necessity, imaging guidelines, step therapy) so judges can see breadth.
-
-## Project Layout
+## Project layout
 
 ```
 authbridge/
-├── README.md                 ← you are here
-├── SUBMISSION.md             ← Devpost submission text
+├── README.md                     ← you are here
+├── SUBMISSION.md                 ← Devpost submission text
+├── Procfile                      ← Railway: web: python -m authbridge.server
+├── railway.toml                  ← Railway deploy config
 ├── requirements.txt
 ├── pyproject.toml
-├── .env.example
 ├── src/authbridge/
-│   ├── server.py             ← MCP server entry point (stdio + http+sse)
-│   ├── agent_loop.py         ← Claude-driven tool-use agent loop
-│   ├── shadow_payer.py       ← Claude-based payer reviewer (demo mode)
-│   ├── submission_store.py   ← in-memory PA submission state
-│   ├── sharp_context.py      ← SHARP-on-MCP context propagation
-│   ├── fhir_client.py        ← FHIR R4 client
-│   ├── claude_client.py      ← Anthropic API wrapper w/ prompt caching
-│   ├── policy_store.py       ← payer coverage rules
-│   ├── audit.py              ← HIPAA audit log
-│   ├── demo.py               ← demo runner (--agent default, --scripted available)
-│   └── tools/                ← the 7 PA tools
+│   ├── server.py                 ← MCP + A2A HTTP transport (FastAPI)
+│   ├── agent_loop.py             ← Claude tool-use orchestrator
+│   ├── shadow_payer.py           ← Claude-based payer reviewer
+│   ├── submission_store.py       ← in-memory PA submission state
+│   ├── sharp_context.py          ← SHARP-on-MCP HTTP-header context
+│   ├── fhir_client.py            ← FHIR R4 client
+│   ├── claude_client.py          ← Anthropic wrapper w/ prompt caching
+│   ├── policy_store.py           ← payer coverage rules
+│   ├── audit.py                  ← HIPAA audit log
+│   ├── demo.py                   ← end-to-end demo runner
+│   └── tools/                    ← the 7 PA tools
 ├── agent/
-│   ├── agent_card.json       ← A2A agent card for Prompt Opinion
-│   └── agent_prompt.md       ← agent system prompt
+│   ├── agent_card.json           ← A2A v1 agent card
+│   └── agent_prompt.md           ← agent system prompt
 ├── data/
-│   ├── examples/             ← demo PA scenarios
-│   ├── payer_policies/       ← sample payer criteria
-│   └── synthea/              ← synthetic patient bundles
+│   ├── examples/                 ← scenario JSONs
+│   ├── fhir_bundles/             ← uploadable FHIR Bundles
+│   ├── clinical_notes/           ← uploadable clinical notes (SOAP)
+│   └── payer_policies/           ← sample payer criteria
 ├── demo/
-│   ├── ui/                   ← demo web UI
-│   └── workflow_diagram.md
+│   ├── ui/                       ← single-file workflow visualization
+│   ├── screenshots/              ← captured platform screenshots
+│   ├── demo_video_script.md
+│   └── DEMO_RECORDING_NOTES.md
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── DEMO_SCENARIOS.md
 │   ├── IMPACT_METRICS.md
-│   └── HIPAA_COMPLIANCE.md
-└── tests/
+│   ├── HIPAA_COMPLIANCE.md
+│   ├── DEPLOY_TO_PROMPT_OPINION.md
+│   └── SEPSISGUARD_BUILD_SPEC.md   ← spec for the companion sepsis project
+├── scripts/
+│   ├── scenarios_to_fhir_bundles.py
+│   └── make_logo.py
+├── assets/authbridge_logo.png
+└── tests/test_tools.py
 ```
-
-## Standards Implemented
-
-- **FHIR R4** with US Core 6.1 profiles
-- **SMART App Launch v2.0** (OAuth 2.0 + PKCE + token introspection)
-- **Da Vinci CRD / DTR / PAS** Implementation Guides
-- **CDS Hooks** (`order-select` and `order-sign` hooks fire AuthBridge in real time)
-- **SHARP-on-MCP** for context propagation across A2A call chains
-- **Bulk FHIR Data Access** ($export) for population-level pre-auth screening
-
-## License
-
-Apache 2.0 — see LICENSE.
 
 ---
 
-**Built by:** Kaustubh Pardeshi · for Agents Assemble 2026
+## Deployment
+
+See [`docs/DEPLOY_TO_PROMPT_OPINION.md`](docs/DEPLOY_TO_PROMPT_OPINION.md) for a step-by-step guide covering ngrok, Railway, and the Prompt Opinion platform integration.
+
+**Currently deployed on Railway:** Nixpacks builder, Python 3.12, no cold starts, `/health` endpoint for healthcheck. Environment variables: `ANTHROPIC_API_KEY`, `PYTHONPATH=src`, `LOG_LEVEL=INFO`, `DEMO_MODE=true`.
+
+---
+
+## License
+
+Apache 2.0 — see [LICENSE](LICENSE).
+
+---
+
+**Built by:** Kaustubh Pardeshi · for Agents Assemble 2026 · Prompt Opinion / Darena Health
